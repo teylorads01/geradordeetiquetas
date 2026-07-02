@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Etiquetas — Mitrol Transportes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0f1117;--sfc:#181b28;--sfc2:#1e2235;--border:#2a2f4a;
+  --accent:#3b5bdb;--acch:#4c6ef5;--danger:#e03131;--success:#2f9e44;
+  --txt:#e8eaf0;--muted:#7c82a0;--dim:#44496a;--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;}
+header{background:var(--sfc);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px;}
+.logo{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+header h1{font-size:16px;font-weight:700;}
+header p{font-size:11px;color:var(--muted);}
+main{flex:1;display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 65px);}
+.left{background:var(--sfc);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sec{padding:18px 20px;border-bottom:1px solid var(--border);}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.drop{border:2px dashed var(--border);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.drop:hover,.drop.over{border-color:var(--accent);background:rgba(59,91,219,.07);}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop .ic{font-size:26px;margin-bottom:6px;}
+.drop p{font-size:13px;color:var(--muted);}
+.drop span{font-size:11px;color:var(--dim);display:block;margin-top:3px;}
+.st-import{margin-top:10px;border-radius:8px;padding:10px 12px;font-size:12px;display:none;align-items:center;gap:8px;border:1px solid var(--border);background:var(--sfc2);}
+.st-import.show{display:flex;}
+.st-import.ok{border-color:var(--success);color:#69db7c;}
+.st-import.err{border-color:var(--danger);color:#ff8787;}
+.disp{background:var(--sfc2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-top:10px;display:none;}
+.disp.show{display:block;}
+.disp-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px;}
+.disp-nums{display:flex;flex-wrap:wrap;gap:5px;max-height:74px;overflow-y:auto;}
+.disp-btn{background:var(--sfc);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer;color:var(--txt);transition:all .15s;}
+.disp-btn:hover{border-color:var(--accent);color:var(--accent);}
+.num-wrap{background:var(--sfc2);border:2px solid var(--border);border-radius:var(--r);padding:11px 14px;display:flex;align-items:center;gap:10px;transition:border-color .2s;}
+.num-wrap:focus-within{border-color:var(--accent);}
+.num-inp{background:none;border:none;outline:none;font-size:20px;font-family:'Courier New',monospace;font-weight:700;color:var(--txt);width:100%;letter-spacing:1px;}
+.num-inp::placeholder{font-family:system-ui;font-size:13px;font-weight:400;color:var(--dim);letter-spacing:0;}
+.btn-add{background:var(--accent);border:none;color:#fff;border-radius:7px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:background .15s;}
+.btn-add:hover{background:var(--acch);}
+.btn-add:disabled{background:var(--border);color:var(--dim);cursor:not-allowed;}
+.hint{font-size:11px;color:var(--dim);margin-top:7px;}
+.sec-fila{flex:1;overflow-y:auto;padding:0 20px;}
+.fila-top{padding:14px 0 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--sfc);z-index:1;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px;}
+.chip{background:var(--sfc2);border:1px solid var(--border);border-radius:20px;padding:5px 10px 5px 12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.chip.ok{border-color:var(--success);}
+.chip.err{border-color:var(--danger);color:#ff8787;}
+.chip-x{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;padding:0;line-height:1;transition:color .15s;}
+.chip-x:hover{color:var(--danger);}
+.fila-vazia{color:var(--dim);font-size:13px;padding:10px 0;text-align:center;}
+.left-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.btn-gerar{flex:1;background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:13px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-gerar:hover:not(:disabled){background:var(--acch);}
+.btn-gerar:disabled{background:var(--border);color:var(--dim);cursor:not-allowed;}
+.badge{background:rgba(255,255,255,.2);border-radius:20px;padding:1px 8px;font-size:12px;}
+.btn-clear{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:10px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-clear:hover{border-color:var(--danger);color:var(--danger);}
+.right{overflow-y:auto;padding:24px;background:var(--bg);}
+.right-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.prev-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--dim);gap:14px;text-align:center;}
+.prev-vazio .big{font-size:54px;opacity:.3;}
+.prev-vazio p{font-size:13px;line-height:1.7;max-width:280px;}
+.cards{display:flex;flex-direction:column;gap:10px;}
+.card{background:var(--sfc);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:16px;position:relative;}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;background:var(--accent);}
+.card.err::before{background:var(--danger);}
+.card-info{flex:1;min-width:0;}
+.card-rem{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-dest{font-size:13px;margin-top:4px;}
+.card-err{font-size:12px;color:#ff8787;margin-top:4px;}
+/* Miniatura visual */
+.etiq-preview{background:#fff;border:1.5px solid #000;font-family:Helvetica,Arial,sans-serif;flex-shrink:0;overflow:hidden;position:relative;}
+.etiq-preview-num{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;line-height:1;}
+.etiq-preview-line-h{position:absolute;left:0;right:0;height:1px;background:#000;}
+.etiq-preview-line-v{position:absolute;top:0;bottom:0;width:1px;background:#000;}
+.etiq-preview-volbox{position:absolute;background:#ddd;}
+.etiq-preview-vollbl{position:absolute;font-weight:400;color:#000;}
+.etiq-preview-voln{position:absolute;font-weight:900;color:#000;text-align:center;}
+.etiq-preview-rem1{position:absolute;font-weight:700;color:#000;white-space:nowrap;overflow:hidden;}
+.etiq-preview-rem2{position:absolute;font-weight:700;color:#000;white-space:nowrap;overflow:hidden;}
+.etiq-preview-dest{position:absolute;font-weight:700;color:#000;white-space:nowrap;overflow:hidden;}
+.vol-badge{background:var(--sfc2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-align:center;min-width:60px;flex-shrink:0;}
+.vol-badge-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+.vol-badge-n{font-size:22px;font-weight:800;}
+.sp{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:999;}
+.toast{background:var(--sfc2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:8px;max-width:320px;box-shadow:0 4px 20px rgba(0,0,0,.5);animation:tin .2s ease;}
+.toast.ok{border-color:var(--success);}
+.toast.err{border-color:var(--danger);}
+@keyframes tin{from{opacity:0;transform:translateX(12px);}}
+/* Inputs dos filtros automáticos — reutiliza tokens visuais existentes */
+.filt-inp{
+  background:var(--sfc2);border:1px solid var(--border);border-radius:8px;
+  padding:9px 10px;font-size:14px;font-weight:600;color:var(--txt);
+  width:100%;outline:none;transition:border-color .2s;
+}
+.filt-inp:focus{border-color:var(--accent);}
+.filt-inp::placeholder{font-size:11px;font-weight:400;color:var(--dim);}
+/* Remove spinner nativo dos inputs number para consistência visual */
+.filt-inp::-webkit-outer-spin-button,.filt-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.filt-inp[type=number]{-moz-appearance:textfield;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📦</div>
+  <div>
+    <h1>Gerador de Etiquetas</h1>
+    <p>Mitrol Transportes — 100% no navegador, sem instalação</p>
+  </div>
+</header>
+<main>
+<div class="left">
+  <div class="sec">
+    <div class="lbl">① Importe o PDF com os conhecimentos</div>
+    <div class="drop" id="drop">
+      <input type="file" id="filePDF" accept=".pdf">
+      <div class="ic">📄</div>
+      <p>Clique ou arraste o PDF aqui</p>
+      <span>PDF com múltiplos CT-es (um por página)</span>
+    </div>
+    <div class="st-import" id="stImport">
+      <div class="sp" id="spImp"></div>
+      <span id="txtImp">Lendo PDF...</span>
+    </div>
+    <div class="disp" id="divDisp">
+      <div class="disp-lbl">CT-es encontrados — clique para adicionar</div>
+      <div class="disp-nums" id="listaDisp"></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="lbl">② Digite o número do conhecimento</div>
+    <div class="num-wrap">
+      <input id="numInp" class="num-inp" type="text" placeholder="Ex: 82601" autocomplete="off">
+      <button class="btn-add" id="btnAdd" onclick="adicionar()" disabled>+ Adicionar</button>
+    </div>
+    <div class="hint">Pressione Enter para adicionar</div>
+  </div>
+
+  <!-- ③ FILTROS AUTOMÁTICOS ─────────────────────────────────────────────────
+       Permite selecionar CT-es em lote por faixa de volumes.
+       Arquitetura preparada para futuros filtros (remetente, cidade, estado…). -->
+  <div class="sec">
+    <div class="lbl">③ Filtros automáticos</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <div style="flex:1;">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">Vol. mínimo</div>
+        <input id="filtVolMin" type="number" min="0" class="filt-inp" placeholder="Ex: 5">
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">Vol. máximo</div>
+        <input id="filtVolMax" type="number" min="0" class="filt-inp" placeholder="Ex: 49">
+      </div>
+    </div>
+    <button class="btn-gerar" style="padding:10px;" onclick="selecionarAutomaticamente()">
+      ⚡ Selecionar automaticamente
+    </button>
+  </div>
+
+  <div class="sec-fila">
+    <div class="fila-top">
+      <span class="lbl" style="margin:0">Na fila</span>
+    </div>
+    <div id="chips" class="chips">
+      <div class="fila-vazia" id="filaVazia">Nenhum CT-e adicionado</div>
+    </div>
+  </div>
+  <div class="left-footer">
+    <button class="btn-clear" id="btnClear" onclick="limpar()" style="display:none">🗑 Limpar</button>
+    <button class="btn-gerar" id="btnGerar" onclick="gerar()" disabled>
+      🖨 Gerar etiquetas <span class="badge" id="badge">0</span>
+    </button>
+  </div>
+</div>
+<div class="right">
+  <div class="prev-vazio" id="prevVazio">
+    <div class="big">🏷️</div>
+    <p>Importe o PDF dos conhecimentos,<br>depois vá digitando os números<br>que precisa etiquetar.</p>
+  </div>
+  <div class="right-header" id="rightHdr" style="display:none">
+    <span class="lbl" style="margin:0">Prévia — 1 cópia por volume</span>
+  </div>
+  <div class="cards" id="cards"></div>
+</div>
+</main>
+<div class="toasts" id="toasts"></div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const indice = {};
+const fila   = {};
+let dadosOk = false; // true quando qualquer fonte tiver carregado dados válidos
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MEDIDAS EXATAS extraídas do modelo Mitrol (análise pixel a pixel do PDF):
+//
+// Página PDF: 119.9444 × 79.7278 mm
+// Etiqueta (borda curve): x=0.6174mm y=0.6174mm  W=63.3236mm  H=36.5125mm
+// Linha horizontal: y_rel = 21.1667mm (57.97% da altura da etiqueta)
+// Divisória vertical (VOL): x_rel = 46.6549mm
+// VOL box (fundo cinza): x=46.6549 w=16.2278 h=3.8806mm
+// VOL. label: 10pt, x=50.9235mm y=22.0662mm
+// Número CT-e: 38pt bold, centro_y=11.2007mm
+// Remetente: 9pt bold, y1=22.3838mm y2=26.2643mm x=3.0/72*25.4=1.0583mm
+// Destino:   9pt bold, y=31.6618mm
+// Vol número: 20pt bold, centro_y=31.9793mm, centro_x=54.9892mm
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Constantes da etiqueta (todas em mm)
+const E = {
+  // Posição da etiqueta na página
+  ox: 0.6174,  oy: 0.6174,
+  // Tamanho da etiqueta
+  W: 63.3236,  H: 36.5125,
+  // Linha horizontal
+  lineH: 21.1667,
+  // Coluna VOL (x relativo à esquerda da etiqueta)
+  volX: 46.6549,
+  // VOL box (fundo cinza)
+  volBoxH: 3.8806,
+  // Textos — posições relativas ao canto sup-esq da etiqueta
+  numCY: 11.2007,    // centro Y do número CT-e
+  numFS: 38,         // font-size em pts (PDF pts = mm * 72/25.4)
+  remX: 1.0583,      // x do remetente (3pts/72*25.4)
+  rem1Y: 24.8838,    // y linha 1 remetente
+  rem2Y: 28.7643,    // y linha 2 remetente
+  destY: 34.1618,    // y destino
+  remFS: 9,          // font-size remetente/destino em pts
+  volLblX: 50.9235,  // x do "VOL." label
+  volLblY: 24.5662,  // y do "VOL." label
+  volLblFS: 10,      // font-size "VOL." em pts
+  volNumCY: 31.9793, // centro Y do número de volumes
+  volNumCX: 53.4892, // centro X do número de volumes
+  volNumFS: 20,      // font-size número volumes em pts
+};
+
+// Converte pt (PDF) → mm para uso no jsPDF unit='mm'
+function pt2mm(pt){ return pt / 72 * 25.4; }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EXTRAÇÃO DE DADOS DO DACTE
+//
+// Modelo a partir de 07/2026 (SSW): cada página do PDF pode conter mais de um
+// DACTE empilhado verticalmente (ex: 2 por página, separados pela linha
+// "Corte aqui"). Por isso extrairDadosPagina() retorna um ARRAY — um item por
+// CT-e encontrado na página (1, 2 ou mais).
+//
+// Cada DACTE tem seu próprio cabeçalho de coluna "NÚMERO" (linha SÉRIE /
+// NÚMERO / MODAL / MODELO / Nº PROTOCOLO). Usamos essas ocorrências como
+// âncoras para dividir a página em blocos verticais — um por CT-e — e então
+// extraímos os campos de cada bloco isoladamente, evitando misturar dados de
+// um CT-e com os do CT-e vizinho na mesma página.
+// ─────────────────────────────────────────────────────────────────────────────
+function extrairDadosPagina(items) {
+  const its = items.map(i => ({
+    x: Math.round(i.transform[4]),
+    y: Math.round(i.transform[5]),
+    str: i.str.trim()
+  })).filter(i => i.str.length > 0);
+
+  const ancoras = its.filter(i => i.str === 'NÚMERO').sort((a,b)=>b.y-a.y); // topo -> base
+  if (!ancoras.length) return [];
+
+  return ancoras.map((ancora, idx) => {
+    const yTopo = ancora.y;
+    const yBase = idx+1 < ancoras.length ? ancoras[idx+1].y : -Infinity;
+    const bloco = its.filter(i => i.y <= yTopo && i.y > yBase);
+    return extrairCamposDoBloco(bloco, ancora);
+  });
+}
+
+/** Extrai número, destinatário, destino e volumes de um único bloco (1 CT-e). */
+function extrairCamposDoBloco(its, ancoraNumero) {
+  let numero = null, remetente = null, destino = null, volumes = null;
+
+  // Número CT-e — valor logo abaixo do rótulo "NÚMERO", mesma coluna.
+  // Zeros à esquerda são removidos (ex: "000082945" -> "82945") para bater
+  // com o número que o usuário digita manualmente na busca (② da tela).
+  {
+    const cand = its.find(i => /^\d{4,9}$/.test(i.str) && i.y<ancoraNumero.y && i.y>ancoraNumero.y-15 && Math.abs(i.x-ancoraNumero.x)<40);
+    if (cand) numero = String(parseInt(cand.str, 10));
+  }
+  if (!numero) {
+    const cand = its.find(i => /^\d{4,9}$/.test(i.str) && Math.abs(i.y-ancoraNumero.y)<12);
+    if (cand) numero = String(parseInt(cand.str, 10));
+  }
+
+  // Remetente (nome impresso na etiqueta) — campo "DESTINATARIO" do DACTE,
+  // mesma linha do rótulo (mesmo Y exato), ignorando o rótulo fixo "SUFRAMA"
+  // ao lado. Usar igualdade exata (em vez de tolerância) evita colar texto
+  // da linha "DESPACHO ... ESPECIE ..." que fica só 3pt acima.
+  const lblRem = its.find(i => i.str==='DESTINATARIO');
+  if (lblRem) {
+    const val = its.filter(i => i.y===lblRem.y && i.x>lblRem.x+10 && i.str!=='SUFRAMA').sort((a,b)=>a.x-b.x);
+    if (val.length) remetente = val.map(v=>v.str).join(' ');
+  }
+
+  // Destino
+  const lblDest = its.find(i => i.str==='DESTINO DA PRESTAÇÃO');
+  if (lblDest) {
+    const val = its.filter(i => i.y<lblDest.y && i.y>lblDest.y-20 && i.x>=lblDest.x-10 && i.x<lblDest.x+90).sort((a,b)=>b.y-a.y);
+    if (val.length) {
+      const m = val[0].str.match(/^RS\/(.+)$/);
+      destino = m ? m[1].trim() : val[0].str.replace(/\/RS$/,'').trim();
+    }
+  }
+  if (!destino) {
+    const c = its.filter(i => /^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ][A-ZÁÀÂÃÉÊÍÓÔÕÚÇ\s]+\/RS$/.test(i.str) && i.x>100);
+    if (c.length) destino = c[0].str.replace('/RS','').trim();
+  }
+  if (!destino) {
+    const c = its.filter(i => /^RS\/[A-Z]/.test(i.str) && i.x>100);
+    if (c.length) destino = c[0].str.replace(/^RS\//,'').trim();
+  }
+
+  // Volumes — rótulo "QTDE PARES/VOLUMES" tem dois números na mesma linha
+  // (pares e volumes); o volume é sempre o número mais à direita (maior x).
+  const lblVol = its.find(i => i.str==='QTDE PARES/VOLUMES');
+  if (lblVol) {
+    const val = its.filter(i => Math.abs(i.y-lblVol.y)<4 && /^\d+$/.test(i.str)).sort((a,b)=>a.x-b.x);
+    if (val.length) volumes = val[val.length-1].str;
+  }
+
+  return { numero_cte: numero, remetente, municipio_destino: destino, volumes };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CAMADA DE DADOS — ponto único de entrada, independente da fonte
+//
+// Recebe: array de objetos { numero_cte, remetente, municipio_destino, volumes }
+// Atualmente chamada por importarPDF(); no futuro, também pela extensão do Chrome.
+//
+// Fluxo atual:   PDF → importarPDF() → carregarConhecimentos()
+// Fluxo futuro:  SSW (.jsp) → extensão Chrome → carregarConhecimentos()
+// ─────────────────────────────────────────────────────────────────────────────
+function carregarConhecimentos(dados) {
+  // Limpa o índice anterior (qualquer que tenha sido a fonte)
+  Object.keys(indice).forEach(k => delete indice[k]);
+
+  // Popula o índice apenas com registros que possuem número de CT-e
+  dados.forEach(d => { if (d.numero_cte) indice[d.numero_cte] = d; });
+
+  const total = Object.keys(indice).length;
+  dadosOk = total > 0;
+  document.getElementById('btnAdd').disabled = !dadosOk;
+
+  // Renderiza (ou oculta) a lista de botões clicáveis de CT-es
+  const listaDisp = document.getElementById('listaDisp');
+  const divDisp   = document.getElementById('divDisp');
+  listaDisp.innerHTML = '';
+
+  if (!dadosOk) { divDisp.classList.remove('show'); return; }
+
+  Object.keys(indice).sort((a, b) => +a - +b).forEach(n => {
+    const btn = document.createElement('button');
+    btn.className = 'disp-btn'; btn.textContent = n;
+    btn.onclick = () => { document.getElementById('numInp').value = n; adicionar(); };
+    listaDisp.appendChild(btn);
+  });
+  divDisp.classList.add('show');
+  document.getElementById('numInp').focus();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FILTROS AUTOMÁTICOS
+//
+// Arquitetura extensível: cada filtro é uma função independente que recebe e
+// retorna um array de dados. Para adicionar um novo filtro no futuro:
+//   1. Adicionar a propriedade em filtros{}
+//   2. Criar função aplicarFiltroXxx(dados) → dados
+//   3. Encadeá-la em aplicarFiltros() com uma linha
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Namespace de critérios de filtragem. Novos filtros entram aqui como propriedades. */
+const filtros = {
+  volMin: null,
+  volMax: null,
+  // Reservados para expansão futura (não implementados):
+  // remetente: null,
+  // cidade:    null,
+  // estado:    null,
+  // cliente:   null,
+  // numeroCte: null,
+};
+
+/** Lê os valores dos inputs do formulário e atualiza o objeto filtros */
+function lerFiltros() {
+  filtros.volMin = parseInt(document.getElementById('filtVolMin').value) || null;
+  filtros.volMax = parseInt(document.getElementById('filtVolMax').value) || null;
+}
+
+/** Filtro por faixa de volumes. Recebe e retorna array de dados (padrão de encadeamento). */
+function aplicarFiltroVolume(dados) {
+  const min = filtros.volMin;
+  const max = filtros.volMax;
+  if (min === null && max === null) return dados; // filtro inativo — passa tudo
+  return dados.filter(d => {
+    const v = parseInt(d.volumes) || 0;
+    if (min !== null && v < min) return false;
+    if (max !== null && v > max) return false;
+    return true;
+  });
+}
+
+/**
+ * Ponto central de encadeamento de filtros.
+ * Para adicionar um novo filtro: acrescentar "resultado = aplicarFiltroXxx(resultado);" aqui.
+ */
+function aplicarFiltros(dados) {
+  let resultado = dados;
+  resultado = aplicarFiltroVolume(resultado);
+  // resultado = aplicarFiltroRemetente(resultado); // futuro
+  // resultado = aplicarFiltroCidade(resultado);    // futuro
+  // resultado = aplicarFiltroEstado(resultado);    // futuro
+  return resultado;
+}
+
+/** Adiciona em lote à fila todos os CT-es do índice que passam pelos filtros ativos */
+function selecionarAutomaticamente() {
+  if (!dadosOk) { toast('Importe os conhecimentos primeiro', 'err'); return; }
+  lerFiltros();
+  const candidatos = Object.values(indice);
+  const filtrados  = aplicarFiltros(candidatos);
+  if (!filtrados.length) { toast('Nenhum CT-e encontrado com esses filtros', 'err'); return; }
+  let adicionados = 0;
+  filtrados.forEach(d => {
+    if (!fila.hasOwnProperty(d.numero_cte)) { fila[d.numero_cte] = d; adicionados++; }
+  });
+  renderFila(); renderCards();
+  if (adicionados > 0) {
+    toast(`✅ ${adicionados} CT-e(s) adicionado(s) automaticamente`, 'ok');
+  } else {
+    toast('Todos os CT-es filtrados já estão na fila', '');
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IMPORTAR PDF
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById('filePDF').addEventListener('change', e => {
+  if (e.target.files[0]) importarPDF(e.target.files[0]);
+  e.target.value='';
+});
+const dropEl = document.getElementById('drop');
+dropEl.addEventListener('dragover', e=>{ e.preventDefault(); dropEl.classList.add('over'); });
+dropEl.addEventListener('dragleave', ()=>dropEl.classList.remove('over'));
+dropEl.addEventListener('drop', e=>{
+  e.preventDefault(); dropEl.classList.remove('over');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type==='application/pdf') importarPDF(f);
+  else toast('Envie um arquivo PDF','err');
+});
+
+async function importarPDF(file){
+  setStImport('load',`Lendo ${file.name}...`);
+  try{
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    const tot=pdf.numPages; const arrayDados=[]; let erros=[];
+    for(let p=1;p<=tot;p++){
+      try{
+        const page=await pdf.getPage(p);
+        const content=await page.getTextContent();
+        const ctesPagina=extrairDadosPagina(content.items); // 1 página pode ter mais de 1 CT-e
+        if(ctesPagina.length){
+          ctesPagina.forEach(dados=>{
+            if(dados.numero_cte) arrayDados.push(dados);
+            else erros.push(`Pág ${p}: número não encontrado`);
+          });
+        }else{
+          erros.push(`Pág ${p}: número não encontrado`);
+        }
+      }catch(e){ erros.push(`Pág ${p}: ${e.message}`); }
+    }
+    // Delega ao ponto único de entrada — mesma função que a extensão usará no futuro
+    carregarConhecimentos(arrayDados);
+    if(dadosOk){
+      setStImport('ok',`✅ ${arrayDados.length} CT-e(s) carregado(s) de ${tot} página(s)`);
+    }else{
+      setStImport('err','❌ Nenhum CT-e encontrado. Verifique o PDF.');
+    }
+    if(erros.length) toast(`⚠ ${erros.length} página(s) com problema`,'err');
+  }catch(e){ setStImport('err','❌ Erro ao ler PDF: '+e.message); }
+}
+
+function setStImport(tipo,msg){
+  const el=document.getElementById('stImport');
+  el.className='st-import show'+(tipo==='ok'?' ok':tipo==='err'?' err':'');
+  document.getElementById('spImp').style.display=tipo==='load'?'inline-block':'none';
+  document.getElementById('txtImp').textContent=msg;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FILA
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById('numInp').addEventListener('keydown',e=>{ if(e.key==='Enter') adicionar(); });
+
+function adicionar(){
+  if(!dadosOk){ toast('Importe os dados primeiro','err'); return; }
+  let raw=document.getElementById('numInp').value.trim().replace(/\D/g,'');
+  document.getElementById('numInp').value='';
+  if(!raw) return;
+  raw=String(parseInt(raw,10)); // remove zeros à esquerda (ex: 082945 -> 82945), igual à extração
+  if(fila.hasOwnProperty(raw)){ toast(`CT-e ${raw} já está na fila`,'err'); return; }
+  const dados=indice[raw];
+  if(dados){
+    fila[raw]=dados;
+    toast(`CT-e ${raw} — ${dados.municipio_destino} (${dados.volumes} vol.)`,'ok');
+  }else{
+    fila[raw]={ numero_cte:raw, _erro:`CT-e ${raw} não encontrado no PDF` };
+    toast(`CT-e ${raw} não encontrado no PDF`,'err');
+  }
+  renderFila(); renderCards();
+  document.getElementById('numInp').focus();
+}
+
+function remover(n){ delete fila[n]; renderFila(); renderCards(); }
+
+function limpar(){
+  if(!Object.keys(fila).length) return;
+  if(!confirm('Limpar toda a fila?')) return;
+  Object.keys(fila).forEach(k=>delete fila[k]);
+  renderFila(); renderCards();
+}
+
+function renderFila(){
+  const nums=Object.keys(fila);
+  document.getElementById('filaVazia').style.display=nums.length?'none':'block';
+  document.getElementById('btnClear').style.display=nums.length?'block':'none';
+  const validos=nums.filter(n=>!fila[n]._erro);
+  const totalPags=validos.reduce((s,n)=>s+(parseInt(fila[n].volumes)||1),0);
+  document.getElementById('btnGerar').disabled=validos.length===0;
+  document.getElementById('badge').textContent=totalPags>0?`${totalPags} pág.`:'0';
+  document.querySelectorAll('.chip').forEach(e=>e.remove());
+  const chips=document.getElementById('chips');
+  nums.forEach(n=>{
+    const d=fila[n];
+    const ch=document.createElement('div');
+    ch.className=`chip ${d._erro?'err':'ok'}`;
+    ch.innerHTML=`<span>${n}</span><button class="chip-x" onclick="remover('${n}')">✕</button>`;
+    chips.appendChild(ch);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER CARDS COM PREVIEW VISUAL DA ETIQUETA
+// ─────────────────────────────────────────────────────────────────────────────
+function renderCards(){
+  const nums=Object.keys(fila);
+  document.getElementById('prevVazio').style.display=nums.length?'none':'flex';
+  document.getElementById('rightHdr').style.display=nums.length?'flex':'none';
+  document.getElementById('cards').innerHTML=nums.map(n=>{
+    const d=fila[n];
+    if(d._erro) return `<div class="card err"><div class="card-info"><div style="font-size:20px;font-weight:800;">${n}</div><div class="card-err">⚠ ${d._erro}</div></div></div>`;
+    const rem=(d.remetente||'NÃO INFORMADO').toUpperCase();
+    const dest=(d.municipio_destino||'NÃO INFORMADO').toUpperCase();
+    const vols=d.volumes||'?';
+    const totalPg=parseInt(vols)||1;
+    // Preview miniatura — escala 4x (cada mm = 4px no preview)
+    const SC=4;
+    const PW=Math.round(E.W*SC), PH=Math.round(E.H*SC);
+    const lH=Math.round(E.lineH*SC);
+    const vX=Math.round(E.volX*SC);
+    const vBH=Math.round(E.volBoxH*SC);
+    const numFS=Math.round(pt2mm(E.numFS)*SC*0.72); // aproximação visual
+    const remFS=Math.round(pt2mm(E.remFS)*SC*0.72);
+    const volLblFS=Math.round(pt2mm(E.volLblFS)*SC*0.72);
+    const volNumFS=Math.round(pt2mm(E.volNumFS)*SC*0.72);
+    const remY1=Math.round(E.rem1Y*SC);
+    const remY2=Math.round(E.rem2Y*SC);
+    const destY=Math.round(E.destY*SC);
+    const remX=Math.round(E.remX*SC);
+    // Remetente em 2 linhas se necessário
+    const remParts=rem.length>22?[rem.substring(0,22),rem.substring(22,44)]:[rem,''];
+    return `
+    <div class="card">
+      <div class="etiq-preview" style="width:${PW}px;height:${PH}px;">
+        <!-- Linha horizontal -->
+        <div class="etiq-preview-line-h" style="top:${lH}px;left:0;right:0;"></div>
+        <!-- VOL box cinza -->
+        <div class="etiq-preview-volbox" style="left:${vX}px;top:${lH}px;right:0;height:${vBH}px;"></div>
+        <!-- Linha vertical -->
+        <div class="etiq-preview-line-v" style="left:${vX}px;top:${lH}px;bottom:0;"></div>
+        <!-- Número CT-e -->
+        <div class="etiq-preview-num" style="top:0;height:${lH}px;font-size:${numFS}px;">
+          ${d.numero_cte}
+        </div>
+        <!-- VOL. label -->
+        <div class="etiq-preview-vollbl" style="left:${Math.round(E.volLblX*SC)}px;top:${Math.round(E.volLblY*SC)}px;font-size:${volLblFS}px;">VOL.</div>
+        <!-- Remetente L1 -->
+        <div class="etiq-preview-rem1" style="left:${remX}px;top:${remY1}px;font-size:${remFS}px;right:${PW-vX+2}px;">${remParts[0]}</div>
+        <!-- Remetente L2 -->
+        ${remParts[1]?`<div class="etiq-preview-rem2" style="left:${remX}px;top:${remY2}px;font-size:${remFS}px;right:${PW-vX+2}px;">${remParts[1]}</div>`:''}
+        <!-- Destino -->
+        <div class="etiq-preview-dest" style="left:${remX}px;top:${destY}px;font-size:${remFS}px;right:${PW-vX+2}px;">${dest}</div>
+        <!-- Número volumes -->
+        <div class="etiq-preview-voln" style="left:${vX}px;right:0;top:${lH+vBH}px;bottom:0;display:flex;align-items:center;justify-content:center;font-size:${volNumFS}px;">${vols}</div>
+      </div>
+      <div class="card-info">
+        <div class="card-rem">${d.remetente||'—'}</div>
+        <div class="card-dest">📍 ${d.municipio_destino||'—'}</div>
+        <div class="card-dest" style="color:var(--muted);font-size:12px;margin-top:4px">📄 ${totalPg} cópia${totalPg!==1?'s':''} (1 por volume)</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GERAR PDF — IDÊNTICO AO MODELO MITROL
+//
+// Página: 119.9444 × 79.7278 mm (igual ao modelo)
+// 1 etiqueta por página
+// N páginas = N volumes (para cada CT-e)
+// ─────────────────────────────────────────────────────────────────────────────
+function gerar(){
+  const validos=Object.values(fila).filter(d=>!d._erro);
+  if(!validos.length) return;
+
+  const {jsPDF}=window.jspdf;
+  const PAGE_W=119.9444, PAGE_H=79.7278;
+  const doc=new jsPDF({ orientation:'landscape', unit:'mm', format:[PAGE_W,PAGE_H] });
+
+  let primeiroItem=true;
+
+  validos.forEach(dados=>{
+    const nVols=parseInt(dados.volumes)||1;
+    for(let c=0;c<nVols;c++){
+      if(!primeiroItem) doc.addPage([PAGE_W,PAGE_H],'landscape');
+      primeiroItem=false;
+      desenharEtiqueta(doc, dados);
+    }
+  });
+
+  // Abre em nova guia pronta para impressão — use Ctrl+P ou o botão do navegador
+  const blobUrl = URL.createObjectURL(doc.output('blob'));
+  window.open(blobUrl, '_blank');
+  const total=validos.reduce((s,d)=>s+(parseInt(d.volumes)||1),0);
+  toast(`✅ ${total} página(s) abertas para impressão!`,'ok');
+}
+
+function desenharEtiqueta(doc, d){
+  const numero =(d.numero_cte||'-----');
+  const remFull=(d.remetente||'NÃO INFORMADO').toUpperCase();
+  const destino=(d.municipio_destino||'NÃO INFORMADO').toUpperCase();
+  const vols   =String(d.volumes||'?');
+
+  // Abreviações do objeto E para facilitar leitura
+  const ox=E.ox, oy=E.oy;
+  const W=E.W,   H=E.H;
+  const lH=E.lineH;   // y da linha horizontal (relativo ao topo da etiqueta)
+  const vX=E.volX;    // x da divisória vertical (relativo à esquerda da etiqueta)
+
+  // ── 1. Borda da etiqueta (stroke 0.5pt = 0.1764mm) ───────────────────────
+  doc.setDrawColor(0);
+  doc.setLineWidth(0.1764);
+  doc.rect(ox, oy, W, H);
+
+  // ── 2. Linha horizontal (0.5pt) ──────────────────────────────────────────
+  doc.setLineWidth(0.1764);
+  doc.line(ox, oy+lH, ox+W, oy+lH);
+
+  // ── 3. VOL box (fundo cinza escuro — rect preenchido) ────────────────────
+  // RECT original: x=134→180, y=63→74 (pts) → rel: 46.65→62.88mm, top=21.61mm h=3.88mm
+  doc.setFillColor(200,200,200);
+  doc.setDrawColor(0);
+  doc.setLineWidth(0.1764);
+  doc.rect(ox+vX, oy+lH, W-vX, E.volBoxH, 'FD');
+
+  // ── 4. Linha vertical separando info de VOL ───────────────────────────────
+  doc.setDrawColor(0);
+  doc.setLineWidth(0.1764);
+  doc.line(ox+vX, oy+lH, ox+vX, oy+H);
+
+  // ── 5. Número CT-e (Helvetica-Bold 38pt, centralizado na área superior) ──
+  // Área superior: y de 0 a lH=21.17mm → centro em 10.58mm
+  // Font 38pt → pt2mm(38) = 13.406mm altura
+  // Texto alinhado: centralizado horizontalmente em toda a largura
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(E.numFS);
+  doc.setTextColor(0);
+  // Reduz font se muito largo (numero muito comprido)
+  let fs=E.numFS;
+  while(doc.getTextWidth(numero) > W-2 && fs > 12){ fs-=1; doc.setFontSize(fs); }
+  const numW=doc.getTextWidth(numero);
+  // Centro Y da área superior + ajuste de baseline (jsPDF usa baseline inferior)
+  // Centro Y relativo à etiqueta = lH/2 = 10.58mm
+  // Baseline = centro + metade da altura da fonte
+  const numBaselineOff = pt2mm(fs)*0.35; // ~35% da altura da fonte acima da baseline
+  const numY = oy + lH/2 + pt2mm(fs)*0.35;
+  doc.text(numero, ox + (W-numW)/2, numY);
+
+  // ── 6. Remetente (Helvetica-Bold 9pt) ────────────────────────────────────
+  // Coluna esquerda: x=1.06mm a x=46.65mm → largura=45.59mm
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(E.remFS);
+  const remColW = vX - E.remX - 0.5;
+  const linhas = doc.splitTextToSize(remFull, remColW);
+  // Linha 1 → y=22.38mm rel ao topo etiqueta
+  doc.text(linhas[0]||'', ox+E.remX, oy+E.rem1Y);
+  // Linha 2 → y=26.26mm
+  if(linhas.length>1) doc.text(linhas[1], ox+E.remX, oy+E.rem2Y);
+
+  // ── 7. Destino (Helvetica-Bold 9pt) ──────────────────────────────────────
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(E.remFS);
+  const destLinhas=doc.splitTextToSize(destino, remColW);
+  doc.text(destLinhas[0]||'', ox+E.remX, oy+E.destY);
+
+  // ── 8. "VOL." label (Helvetica normal 10pt) ───────────────────────────────
+  // Posição exata: x=50.92mm y=22.07mm (relativo ao topo etiqueta)
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(E.volLblFS);
+  doc.text('VOL.', ox+E.volLblX, oy+E.volLblY);
+
+  // ── 9. Número de volumes (Helvetica-Bold 20pt, centrado na col VOL) ───────
+  // Col VOL: x=46.65 → x=63.32mm (W=16.67mm)
+  // Centro X = 54.99mm, Centro Y = 31.98mm
+  const colVolW = W - vX; // 16.67mm
+  doc.setFont('helvetica','bold');
+  let fv=E.volNumFS;
+  doc.setFontSize(fv);
+  while(doc.getTextWidth(vols) > colVolW-1 && fv>8){ fv-=1; doc.setFontSize(fv); }
+  const vw=doc.getTextWidth(vols);
+  // Centro X da coluna VOL
+  const vcx = ox + E.volNumCX - (vw/2);
+  // Centro Y: área inferior (lH a H) excluindo o box do label (lH a lH+volBoxH)
+  // Área do número = lH+volBoxH a H
+  const areaY0 = lH + E.volBoxH;
+  const areaY1 = H;
+  const volY = oy + areaY0 + (areaY1-areaY0)/2 + pt2mm(fv)*0.35;
+  doc.text(vols, vcx, volY);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────────────────────────────────────
+function toast(msg,tipo=''){
+  const el=document.createElement('div');
+  el.className=`toast ${tipo}`; el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+}
+</script>
+</body>
+</html>
